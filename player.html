@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Reproduciendo</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  background: black;
+  overflow: hidden;
+}
+
+/* VIDEO */
+video {
+  width: 100vw;
+  height: 100vh;
+  object-fit: cover;
+  background: black;
+}
+
+/* BOTÓN VOLVER */
+.back {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 10;
+  background: rgba(0,0,0,0.6);
+  border: none;
+  color: white;
+  font-size: 26px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+/* CONTROLES */
+.controls {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  padding: 20px;
+  background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.player:hover .controls {
+  opacity: 1;
+}
+
+/* BARRA */
+.progress-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#progress {
+  flex: 1;
+  accent-color: #e50914;
+  cursor: pointer;
+}
+
+.time {
+  font-size: 14px;
+  color: #ddd;
+}
+
+/* BOTONES */
+.buttons {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.buttons button {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 26px;
+  cursor: pointer;
+}
+
+/* BOTONES INACTIVOS */
+.extra {
+  position: absolute;
+  right: 20px;
+  bottom: 90px;
+}
+
+.extra button {
+  background: rgba(109,109,110,0.4);
+  border: none;
+  color: #777;
+  padding: 8px 12px;
+  margin-left: 8px;
+  cursor: not-allowed;
+}
+</style>
+</head>
+
+<body>
+
+<div class="player">
+
+<button class="back" onclick="goBack()">←</button>
+
+<video id="video" src="video.mp4"></video>
+
+<div class="controls">
+
+  <div class="progress-container">
+    <span class="time" id="current">0:00</span>
+    <input type="range" id="progress" value="0">
+    <span class="time" id="duration">0:00</span>
+  </div>
+
+  <div class="buttons">
+    <button onclick="rewind()">⏪</button>
+    <button onclick="togglePlay()">⏯</button>
+    <button onclick="forward()">⏩</button>
+  </div>
+
+</div>
+
+<div class="extra">
+  <button disabled>Siguiente episodio</button>
+  <button disabled>Idioma</button>
+</div>
+
+</div>
+
+<script>
+const video = document.getElementById("video");
+const progress = document.getElementById("progress");
+const current = document.getElementById("current");
+const duration = document.getElementById("duration");
+
+/* PLAY / PAUSE */
+function togglePlay() {
+  video.paused ? video.play() : video.pause();
+}
+
+/* RETROCEDER / ADELANTAR */
+function rewind() {
+  video.currentTime -= 10;
+}
+
+function forward() {
+  video.currentTime += 10;
+}
+
+/* PROGRESO */
+video.addEventListener("timeupdate", () => {
+  progress.value = (video.currentTime / video.duration) * 100;
+  current.textContent = formatTime(video.currentTime);
+});
+
+video.addEventListener("loadedmetadata", () => {
+  duration.textContent = formatTime(video.duration);
+});
+
+/* MOVER BARRA */
+progress.addEventListener("input", () => {
+  video.currentTime = (progress.value / 100) * video.duration;
+});
+
+/* FORMATO TIEMPO */
+function formatTime(time) {
+  const min = Math.floor(time / 60);
+  const sec = Math.floor(time % 60).toString().padStart(2, "0");
+  return `${min}:${sec}`;
+}
+
+/* VOLVER */
+function goBack() {
+  window.history.back();
+}
+</script>
+
+</body>
+</html>
